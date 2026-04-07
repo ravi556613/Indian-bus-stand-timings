@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BusYatri - Indian Bus Stand Timings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: { display: ['Rajdhani','sans-serif'], body: ['Poppins','sans-serif'] },
+      colors: {
+        saffron: { 50:'#FFF8F0', 100:'#FFECDB', 200:'#FFD4A8', 300:'#FFB570', 400:'#FF8F00', 500:'#E65100', 600:'#BF360C', 700:'#8B2500' },
+        navy: { 50:'#E8EAF6', 100:'#C5CAE9', 200:'#9FA8DA', 300:'#7986CB', 400:'#3F51B5', 500:'#1A237E', 600:'#0D1541', 700:'#0A0E2A' },
+      }
+    }
+  }
+}
+</script>
+<style>
+:root {
+  --bg:#FFFAF5; --fg:#1A1A2E; --muted:#6B7280; --card:#FFFFFF; --border:#E8E0D8;
+  --card-hover:#FFF5EB; --input-bg:#F9F5F0; --glass:rgba(255,255,255,0.7);
+  --glass-border:rgba(229,57,53,0.15); --hero-from:#E65100; --hero-to:#0D47A1;
+  --shadow:0 4px 24px rgba(0,0,0,0.06); --shadow-lg:0 12px 40px rgba(0,0,0,0.1);
+}
+.dark {
+  --bg:#0B0B14; --fg:#F0EDE8; --muted:#8B8BA3; --card:#14142A; --border:#252544;
+  --card-hover:#1C1C3A; --input-bg:#1A1A30; --glass:rgba(20,20,42,0.8);
+  --glass-border:rgba(255,143,0,0.2); --hero-from:#BF360C; --hero-to:#0A1628;
+  --shadow:0 4px 24px rgba(0,0,0,0.3); --shadow-lg:0 12px 40px rgba(0,0,0,0.4);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Poppins',sans-serif; background:var(--bg); color:var(--fg); transition:background 0.4s, color 0.4s; overflow-x:hidden; }
+h1,h2,h3,h4,h5,h6 { font-family:'Rajdhani',sans-serif; }
+.page { display:none; opacity:0; transform:translateY(12px); transition:opacity 0.4s, transform 0.4s; }
+.page.active { display:block; opacity:1; transform:translateY(0); }
+input,select { background:var(--input-bg); color:var(--fg); border:1.5px solid var(--border); transition:border 0.3s, box-shadow 0.3s; }
+input:focus,select:focus { outline:none; border-color:#E65100; box-shadow:0 0 0 3px rgba(230,81,0,0.12); }
+.dark input:focus,.dark select:focus { border-color:#FF8F00; box-shadow:0 0 0 3px rgba(255,143,0,0.15); }
+.btn-primary { background:linear-gradient(135deg,#E65100,#FF8F00); color:#fff; border:none; cursor:pointer; font-weight:600; transition:transform 0.2s, box-shadow 0.2s; }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(230,81,0,0.35); }
+.btn-primary:active { transform:translateY(0); }
+.card { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); transition:transform 0.3s, box-shadow 0.3s, background 0.3s, border-color 0.3s; }
+.card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); background:var(--card-hover); }
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; letter-spacing:0.3px; }
+.badge-ac { background:#E3F2FD; color:#1565C0; }
+.badge-nonac { background:#FFF3E0; color:#E65100; }
+.badge-sleeper { background:#E8F5E9; color:#2E7D32; }
+.badge-volvo { background:#F3E5F5; color:#7B1FA2; }
+.dark .badge-ac { background:rgba(21,101,192,0.2); color:#64B5F6; }
+.dark .badge-nonac { background:rgba(230,81,0,0.2); color:#FFB74D; }
+.dark .badge-sleeper { background:rgba(46,125,50,0.2); color:#81C784; }
+.dark .badge-volvo { background:rgba(123,31,162,0.2); color:#CE93D8; }
+
+/* Hero */
+.hero-bg { background:linear-gradient(135deg,var(--hero-from),#FF6D00 40%,#FF8F00 60%,var(--hero-to)); position:relative; overflow:hidden; }
+.hero-bg::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1.5' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E"); }
+.hero-orb { position:absolute; border-radius:50%; filter:blur(60px); opacity:0.3; animation:orbFloat 8s ease-in-out infinite; }
+.hero-orb:nth-child(1) { width:300px;height:300px;background:#fff;top:-80px;left:-60px;animation-delay:0s; }
+.hero-orb:nth-child(2) { width:250px;height:250px;background:#FFD54F;bottom:-60px;right:-40px;animation-delay:-3s; }
+.hero-orb:nth-child(3) { width:180px;height:180px;background:#90CAF9;top:40%;left:60%;animation-delay:-5s; }
+@keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.05)} 66%{transform:translate(-20px,15px) scale(0.95)} }
+
+/* Highway animation */
+.highway { position:absolute; bottom:0; left:0; right:0; height:4px; background:repeating-linear-gradient(90deg,rgba(255,255,255,0.4) 0px,rgba(255,255,255,0.4) 30px,transparent 30px,transparent 60px); animation:highwayMove 2s linear infinite; }
+@keyframes highwayMove { from{background-position:0 0} to{background-position:60px 0} }
+
+/* Glass card */
+.glass-card { background:var(--glass); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--glass-border); border-radius:20px; }
+
+/* Toast */
+.toast { position:fixed; bottom:24px; right:24px; padding:14px 24px; border-radius:12px; color:#fff; font-size:14px; font-weight:500; z-index:9999; transform:translateX(120%); transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275); display:flex; align-items:center; gap:10px; }
+.toast.show { transform:translateX(0); }
+.toast-success { background:#2E7D32; }
+.toast-error { background:#C62828; }
+.toast-info { background:#1565C0; }
+
+/* Nav */
+.nav-link { position:relative; padding:6px 0; color:var(--muted); transition:color 0.3s; font-weight:500; font-size:14px; }
+.nav-link:hover,.nav-link.active { color:#E65100; }
+.dark .nav-link:hover,.dark .nav-link.active { color:#FF8F00; }
+.nav-link::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:linear-gradient(90deg,#E65100,#FF8F00); transition:width 0.3s; border-radius:2px; }
+.nav-link.active::after,.nav-link:hover::after { width:100%; }
+
+/* Swap button */
+.swap-btn { width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#E65100,#FF8F00);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:3px solid var(--card);transition:transform 0.3s;box-shadow:0 2px 8px rgba(230,81,0,0.3);z-index:2; }
+.swap-btn:hover { transform:rotate(180deg); }
+
+/* Filter chip */
+.filter-chip { padding:6px 16px; border-radius:20px; font-size:13px; font-weight:500; cursor:pointer; border:1.5px solid var(--border); background:var(--card); color:var(--fg); transition:all 0.2s; }
+.filter-chip:hover { border-color:#E65100; color:#E65100; }
+.filter-chip.active { background:linear-gradient(135deg,#E65100,#FF8F00); color:#fff; border-color:transparent; }
+
+/* Pulse dot for live status */
+.pulse-dot { width:14px;height:14px;border-radius:50%;position:relative; }
+.pulse-dot::before { content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid currentColor;animation:pulseRing 1.5s ease-out infinite;opacity:0; }
+@keyframes pulseRing { 0%{transform:scale(0.8);opacity:0.8} 100%{transform:scale(2);opacity:0} }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--muted); }
+
+/* Modal overlay */
+.modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center; }
+.modal-overlay.open { display:flex; }
+
+/* Stats counter */
+.stat-num { font-variant-numeric:tabular-nums; }
+
+/* Mobile menu */
+.mobile-menu { position:fixed;inset:0;background:var(--bg);z-index:90;transform:translateX(100%);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1); }
+.mobile-menu.open { transform:translateX(0); }
+
+/* Progress bar for live tracking */
+.track-progress { height:6px;border-radius:3px;background:var(--border);overflow:hidden;position:relative; }
+.track-progress-bar { height:100%;border-radius:3px;background:linear-gradient(90deg,#2E7D32,#66BB6A);transition:width 1.5s ease-out;position:relative; }
+.track-progress-bar::after { content:'';position:absolute;right:-4px;top:-3px;width:12px;height:12px;border-radius:50%;background:#2E7D32;border:2px solid var(--card);box-shadow:0 0 8px rgba(46,125,50,0.5); }
+
+/* Admin table row hover */
+.admin-row { transition:background 0.2s; }
+.admin-row:hover { background:var(--card-hover); }
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:0.01ms!important; transition-duration:0.01ms!important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Navigation -->
+<nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background:var(--glass);backdrop-filter:blur(16px);border-bottom:1px solid var(--glass-border);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+    <!-- Logo -->
+    <a href="#" onclick="navigateTo('home');return false" class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#E65100,#FF8F00);">
+        <i class="fa-solid fa-bus text-white text-sm"></i>
+      </div>
+      <span class="font-display font-bold text-xl tracking-tight" data-i18n="logo">BusYatri</span>
+    </a>
+    <!-- Desktop Nav -->
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#" class="nav-link active" data-nav="home" onclick="navigateTo('home');return false" data-i18n="navHome">Home</a>
+      <div class="relative group">
+        <a href="#" class="nav-link flex items-center gap-1" data-nav="cities" onclick="toggleCitiesDropdown();return false">
+          <span data-i18n="navCities">Cities</span><i class="fa-solid fa-chevron-down text-[10px]"></i>
+        </a>
+        <div id="cities-dropdown" class="absolute top-full left-0 mt-2 py-2 rounded-xl shadow-xl hidden min-w-[180px]" style="background:var(--card);border:1px solid var(--border);">
+        </div>
+      </div>
+      <a href="#" class="nav-link" data-nav="status" onclick="navigateTo('status');return false" data-i18n="navLive">Live Status</a>
+      <a href="#" class="nav-link" data-nav="admin" onclick="navigateTo('admin');return false" data-i18n="navAdmin">Admin</a>
+    </div>
+    <!-- Right controls -->
+    <div class="flex items-center gap-3">
+      <button onclick="toggleLang()" class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold transition-colors" style="background:var(--input-bg);border:1px solid var(--border);" id="lang-btn" title="Switch Language">HI</button>
+      <button onclick="toggleDark()" class="w-9 h-9 rounded-lg flex items-center justify-center transition-colors" style="background:var(--input-bg);border:1px solid var(--border);" id="dark-btn" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon text-sm" id="dark-icon"></i>
+      </button>
+      <button class="md:hidden w-9 h-9 rounded-lg flex items-center justify-center" style="background:var(--input-bg);border:1px solid var(--border);" onclick="toggleMobileMenu()">
+        <i class="fa-solid fa-bars text-sm"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <div class="p-6 pt-20 flex flex-col gap-4">
+    <a href="#" class="text-lg font-display font-semibold flex items-center gap-3 py-3 px-4 rounded-xl" style="color:var(--fg)" onclick="navigateTo('home');toggleMobileMenu();return false"><i class="fa-solid fa-house w-5"></i> <span data-i18n="navHome">Home</span></a>
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color:var(--muted)" data-i18n="navCities">Cities</p>
+      <div id="mobile-cities-list" class="flex flex-col gap-1"></div>
+    </div>
+    <a href="#" class="text-lg font-display font-semibold flex items-center gap-3 py-3 px-4 rounded-xl" style="color:var(--fg)" onclick="navigateTo('status');toggleMobileMenu();return false"><i class="fa-solid fa-satellite-dish w-5"></i> <span data-i18n="navLive">Live Status</span></a>
+    <a href="#" class="text-lg font-display font-semibold flex items-center gap-3 py-3 px-4 rounded-xl" style="color:var(--fg)" onclick="navigateTo('admin');toggleMobileMenu();return false"><i class="fa-solid fa-gear w-5"></i> <span data-i18n="navAdmin">Admin</span></a>
+  </div>
+</div>
+
+<main class="pt-16">
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="page-home" class="page active">
+  <!-- Hero -->
+  <section class="hero-bg min-h-[520px] flex items-center justify-center relative px-4 py-20">
+    <div class="hero-orb"></div><div class="hero-orb"></div><div class="hero-orb"></div>
+    <div class="highway"></div>
+    <div class="relative z-10 w-full max-w-3xl">
+      <div class="text-center mb-8">
+        <h1 class="font-display text-4xl sm:text-5xl font-bold text-white mb-3 leading-tight" data-i18n="heroTitle">Travel Smarter Across India</h1>
+        <p class="text-white/80 text-base sm:text-lg" data-i18n="heroSub">Check bus timings, routes & live status for every major bus stand</p>
+      </div>
+      <!-- Search Card -->
+      <div class="glass-card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row items-stretch gap-3 sm:gap-0 relative">
+          <div class="flex-1 relative">
+            <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-saffron-500 text-sm"></i>
+            <select id="search-from" class="w-full pl-10 pr-4 py-3.5 rounded-xl text-sm font-medium" style="background:var(--input-bg);color:var(--fg);">
+              <option value="" data-i18n="selectFrom">Select From City</option>
+            </select>
+          </div>
+          <div class="hidden sm:flex items-center justify-center relative" style="margin:0 -16px;z-index:2;">
+            <button class="swap-btn" onclick="swapCities()" aria-label="Swap cities"><i class="fa-solid fa-right-left text-xs"></i></button>
+          </div>
+          <div class="flex-1 relative">
+            <i class="fa-solid fa-flag-checkered absolute left-4 top-1/2 -translate-y-1/2 text-saffron-500 text-sm"></i>
+            <select id="search-to" class="w-full pl-10 pr-4 py-3.5 rounded-xl text-sm font-medium" style="background:var(--input-bg);color:var(--fg);">
+              <option value="" data-i18n="selectTo">Select To City</option>
+            </select>
+          </div>
+          <div class="flex-1 relative">
+            <i class="fa-regular fa-calendar absolute left-4 top-1/2 -translate-y-1/2 text-saffron-500 text-sm"></i>
+            <input type="date" id="search-date" class="w-full pl-10 pr-4 py-3.5 rounded-xl text-sm font-medium">
+          </div>
+          <button class="btn-primary px-8 py-3.5 rounded-xl text-sm whitespace-nowrap" onclick="searchBuses()">
+            <i class="fa-solid fa-magnifying-glass mr-2"></i><span data-i18n="searchBuses">Search Buses</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Routes -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="font-display text-3xl font-bold mb-2" data-i18n="popularRoutes">Popular Routes</h2>
+    <p class="mb-8" style="color:var(--muted)" data-i18n="popularRoutesSub">Most searched bus routes across India</p>
+    <div id="popular-routes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- Major Cities -->
+  <section class="py-16" style="background:var(--input-bg)">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <h2 class="font-display text-3xl font-bold mb-2" data-i18n="majorCities">Major Cities</h2>
+      <p class="mb-8" style="color:var(--muted)" data-i18n="majorCitiesSub">Explore bus stand timings for top cities</p>
+      <div id="major-cities" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="card p-6 text-center"><div class="stat-num font-display text-4xl font-bold" style="color:#E65100" data-count="120">0</div><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="statCities">Cities Covered</p></div>
+      <div class="card p-6 text-center"><div class="stat-num font-display text-4xl font-bold" style="color:#1565C0" data-count="2500">0</div><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="statRoutes">Bus Routes</p></div>
+      <div class="card p-6 text-center"><div class="stat-num font-display text-4xl font-bold" style="color:#2E7D32" data-count="18000">0</div><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="statDaily">Daily Buses</p></div>
+      <div class="card p-6 text-center"><div class="stat-num font-display text-4xl font-bold" style="color:#7B1FA2" data-count="5000000">0</div><p class="text-sm mt-1" style="color:var(--muted)" data-i18n="statTravelers">Happy Travelers</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== RESULTS PAGE ==================== -->
+<div id="page-results" class="page">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Back bar -->
+    <div class="flex items-center gap-3 mb-6">
+      <button onclick="navigateTo('home')" class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--input-bg);border:1px solid var(--border)"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+      <div>
+        <h2 class="font-display text-xl font-bold" id="results-route-title"></h2>
+        <p class="text-sm" style="color:var(--muted)" id="results-route-date"></p>
+      </div>
+      <span class="ml-auto text-sm font-medium px-3 py-1 rounded-full" style="background:var(--input-bg)" id="results-count"></span>
+    </div>
+    <!-- Filters -->
+    <div class="card p-4 mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <i class="fa-solid fa-sliders text-sm" style="color:#E65100"></i>
+        <span class="font-display font-semibold text-sm" data-i18n="filters">Filters</span>
+      </div>
+      <div class="flex flex-wrap gap-2" id="filter-chips">
+        <button class="filter-chip active" data-filter="all" onclick="setFilter('all')" data-i18n="filterAll">All</button>
+        <button class="filter-chip" data-filter="AC" onclick="setFilter('AC')">AC</button>
+        <button class="filter-chip" data-filter="Non-AC" onclick="setFilter('Non-AC')">Non-AC</button>
+        <button class="filter-chip" data-filter="Sleeper" onclick="setFilter('Sleeper')">Sleeper</button>
+        <button class="filter-chip" data-filter="Volvo" onclick="setFilter('Volvo')">Volvo</button>
+        <button class="filter-chip" data-filter="morning" onclick="setFilter('morning')"><i class="fa-solid fa-sun mr-1 text-yellow-500"></i><span data-i18n="filterMorning">Morning</span></button>
+        <button class="filter-chip" data-filter="afternoon" onclick="setFilter('afternoon')"><i class="fa-solid fa-cloud-sun mr-1 text-orange-400"></i><span data-i18n="filterAfternoon">Afternoon</span></button>
+        <button class="filter-chip" data-filter="night" onclick="setFilter('night')"><i class="fa-solid fa-moon mr-1 text-blue-400"></i><span data-i18n="filterNight">Night</span></button>
+      </div>
+      <div class="mt-3 flex items-center gap-3">
+        <label class="text-xs font-medium" style="color:var(--muted)" data-i18n="filterPrice">Price Range:</label>
+        <input type="range" id="price-range" min="0" max="3000" value="3000" class="flex-1 accent-orange-600" oninput="updatePriceFilter(this.value)">
+        <span class="text-sm font-semibold" style="color:#E65100" id="price-label">3000</span>
+      </div>
+    </div>
+    <!-- Bus list -->
+    <div id="bus-list" class="flex flex-col gap-4"></div>
+    <div id="no-results" class="hidden text-center py-16">
+      <i class="fa-solid fa-bus text-5xl mb-4" style="color:var(--border)"></i>
+      <p class="font-display text-xl font-semibold" data-i18n="noBuses">No buses found for this route</p>
+      <p class="text-sm mt-1" style="color:var(--muted)" data-i18n="noBusesSub">Try a different date or city combination</p>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== CITY PAGE ==================== -->
+<div id="page-city" class="page">
+  <section class="relative overflow-hidden" style="background:linear-gradient(135deg,#E65100,#FF8F00);min-height:200px;">
+    <div class="hero-orb" style="width:200px;height:200px;background:#fff;top:-40px;right:-30px;opacity:0.2;"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 relative z-10">
+      <button onclick="navigateTo('home')" class="text-white/80 hover:text-white mb-4 text-sm flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> <span data-i18n="backHome">Back to Home</span></button>
+      <h1 class="font-display text-4xl sm:text-5xl font-bold text-white" id="city-name"></h1>
+      <p class="text-white/80 mt-1" id="city-state"></p>
+    </div>
+  </section>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Bus stands -->
+    <div class="mb-10">
+      <h3 class="font-display text-xl font-bold mb-4" data-i18n="busStands">Bus Stands</h3>
+      <div id="city-stands" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+    </div>
+    <!-- Departure board -->
+    <div class="mb-10">
+      <h3 class="font-display text-xl font-bold mb-4" data-i18n="departureBoard">Departure Board</h3>
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead><tr style="background:var(--input-bg)">
+              <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thRoute">Route</th>
+              <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thBusNo">Bus No</th>
+              <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thDepart">Departure</th>
+              <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thPlatform">Platform</th>
+              <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thStatus">Status</th>
+            </tr></thead>
+            <tbody id="city-departures"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- Routes from city -->
+    <div>
+      <h3 class="font-display text-xl font-bold mb-4" data-i18n="routesFrom">Routes From <span id="routes-from-name"></span></h3>
+      <div id="city-routes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== LIVE STATUS PAGE ==================== -->
+<div id="page-status" class="page">
+  <section class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+    <div class="text-center mb-10">
+      <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style="background:linear-gradient(135deg,#2E7D32,#66BB6A);"><i class="fa-solid fa-satellite-dish text-white text-2xl"></i></div>
+      <h1 class="font-display text-3xl font-bold" data-i18n="liveTracking">Live Bus Tracking</h1>
+      <p class="mt-2" style="color:var(--muted)" data-i18n="liveTrackingSub">Enter bus number to check real-time status</p>
+    </div>
+    <div class="card p-6 mb-6">
+      <div class="flex gap-3">
+        <div class="flex-1 relative">
+          <i class="fa-solid fa-bus absolute left-4 top-1/2 -translate-y-1/2 text-sm" style="color:var(--muted)"></i>
+          <input type="text" id="track-input" class="w-full pl-10 pr-4 py-3.5 rounded-xl text-sm" placeholder="e.g. AP 09 XYZ 1234" onkeydown="if(event.key==='Enter')trackBus()">
+        </div>
+        <button class="btn-primary px-6 py-3.5 rounded-xl text-sm" onclick="trackBus()"><span data-i18n="trackBus">Track Bus</span></button>
+      </div>
+    </div>
+    <div id="track-result" class="hidden">
+      <div class="card p-6 mb-4">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h3 class="font-display text-xl font-bold" id="track-bus-name"></h3>
+            <p class="text-sm" style="color:var(--muted)" id="track-bus-number"></p>
+          </div>
+          <div id="track-status-badge" class="badge text-sm px-4 py-1.5"></div>
+        </div>
+        <div class="flex items-center gap-4 mb-6">
+          <div class="text-center"><p class="font-display text-lg font-bold" id="track-from"></p><p class="text-xs" style="color:var(--muted)" data-i18n="departed">Departed</p></div>
+          <div class="flex-1 relative">
+            <div class="h-0.5 rounded" style="background:var(--border)"></div>
+            <div class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full" style="background:var(--border)"></div>
+            <div class="track-progress mt-4"><div class="track-progress-bar" id="track-bar" style="width:0%"></div></div>
+            <div class="absolute top-1/2 -translate-y-1/2 right-0 w-3 h-3 rounded-full" style="background:var(--border)"></div>
+          </div>
+          <div class="text-center"><p class="font-display text-lg font-bold" id="track-to"></p><p class="text-xs" style="color:var(--muted)" data-i18n="arriving">Arriving</p></div>
+        </div>
+        <div class="grid grid-cols-3 gap-4 pt-4" style="border-top:1px solid var(--border)">
+          <div class="text-center"><p class="text-xs" style="color:var(--muted)" data-i18n="eta">ETA</p><p class="font-display font-bold" id="track-eta"></p></div>
+          <div class="text-center"><p class="text-xs" style="color:var(--muted)" data-i18n="delay">Delay</p><p class="font-display font-bold" id="track-delay"></p></div>
+          <div class="text-center"><p class="text-xs" style="color:var(--muted)" data-i18n="speed">Speed</p><p class="font-display font-bold" id="track-speed"></p></div>
+        </div>
+      </div>
+      <div class="card p-4 flex items-center gap-3">
+        <div class="pulse-dot" style="background:#2E7D32;color:#2E7D32"></div>
+        <p class="text-sm" style="color:var(--muted)" id="track-update-text"></p>
+      </div>
+    </div>
+    <div id="track-empty" class="hidden text-center py-8">
+      <i class="fa-solid fa-bus text-4xl mb-3" style="color:var(--border)"></i>
+      <p class="font-display font-semibold" data-i18n="enterBusNo">Enter a bus number to track</p>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== ADMIN PAGE ==================== -->
+<div id="page-admin" class="page">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="font-display text-3xl font-bold" data-i18n="adminPanel">Admin Panel</h1>
+        <p class="text-sm" style="color:var(--muted)" data-i18n="adminSub">Manage bus schedules, routes and timings</p>
+      </div>
+      <button class="btn-primary px-5 py-3 rounded-xl text-sm" onclick="openAdminModal()"><i class="fa-solid fa-plus mr-2"></i><span data-i18n="addBus">Add Bus</span></button>
+    </div>
+    <!-- Admin stats -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#FFF3E0"><i class="fa-solid fa-bus" style="color:#E65100"></i></div><div><p class="font-display text-2xl font-bold" id="admin-total-buses">0</p><p class="text-xs" style="color:var(--muted)" data-i18n="totalBuses">Total Buses</p></div></div></div>
+      <div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#E3F2FD"><i class="fa-solid fa-route" style="color:#1565C0"></i></div><div><p class="font-display text-2xl font-bold" id="admin-total-routes">0</p><p class="text-xs" style="color:var(--muted)" data-i18n="totalRoutes">Total Routes</p></div></div></div>
+      <div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#E8F5E9"><i class="fa-solid fa-city" style="color:#2E7D32"></i></div><div><p class="font-display text-2xl font-bold" id="admin-total-cities">0</p><p class="text-xs" style="color:var(--muted)" data-i18n="totalCities">Cities</p></div></div></div>
+      <div class="card p-5"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:#F3E5F5"><i class="fa-solid fa-indian-rupee-sign" style="color:#7B1FA2"></i></div><div><p class="font-display text-2xl font-bold" id="admin-avg-fare">0</p><p class="text-xs" style="color:var(--muted)" data-i18n="avgFare">Avg Fare</p></div></div></div>
+    </div>
+    <!-- Bus table -->
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead><tr style="background:var(--input-bg)">
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thOperator">Operator</th>
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thRoute2">Route</th>
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thTime">Time</th>
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thType">Type</th>
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thFare">Fare</th>
+            <th class="text-left px-4 py-3 font-display font-semibold" data-i18n="thActions">Actions</th>
+          </tr></thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<!-- Footer -->
+<footer class="py-10 px-4" style="background:var(--input-bg);border-top:1px solid var(--border)">
+  <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
+    <div>
+      <div class="flex items-center gap-2 mb-3"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#E65100,#FF8F00)"><i class="fa-solid fa-bus text-white text-xs"></i></div><span class="font-display font-bold text-lg">BusYatri</span></div>
+      <p class="text-sm" style="color:var(--muted)" data-i18n="footerDesc">Your trusted companion for bus travel across India. Check timings, track buses, and plan your journey with ease.</p>
+    </div>
+    <div>
+      <h4 class="font-display font-bold mb-3" data-i18n="footerQuickLinks">Quick Links</h4>
+      <div class="flex flex-col gap-2 text-sm" style="color:var(--muted)">
+        <a href="#" onclick="navigateTo('home');return false" class="hover:text-orange-600 transition-colors" data-i18n="navHome">Home</a>
+        <a href="#" onclick="navigateTo('status');return false" class="hover:text-orange-600 transition-colors" data-i18n="navLive">Live Status</a>
+        <a href="#" onclick="navigateTo('admin');return false" class="hover:text-orange-600 transition-colors" data-i18n="navAdmin">Admin</a>
+      </div>
+    </div>
+    <div>
+      <h4 class="font-display font-bold mb-3" data-i18n="footerContact">Contact</h4>
+      <div class="flex flex-col gap-2 text-sm" style="color:var(--muted)">
+        <p><i class="fa-solid fa-phone mr-2 text-xs"></i>1800-BUS-YATRI</p>
+        <p><i class="fa-solid fa-envelope mr-2 text-xs"></i>help@busyatri.in</p>
+        <div class="flex gap-3 mt-2">
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center hover:text-orange-600 transition-colors" style="background:var(--card);border:1px solid var(--border)"><i class="fa-brands fa-twitter text-xs"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center hover:text-orange-600 transition-colors" style="background:var(--card);border:1px solid var(--border)"><i class="fa-brands fa-instagram text-xs"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center hover:text-orange-600 transition-colors" style="background:var(--card);border:1px solid var(--border)"><i class="fa-brands fa-facebook text-xs"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto mt-8 pt-6 text-center text-xs" style="border-top:1px solid var(--border);color:var(--muted)">
+    &copy; 2025 BusYatri. <span data-i18n="footerRights">All rights reserved.</span>
+  </div>
+</footer>
+
+<!-- Admin Modal -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="card p-6 w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto" style="border-radius:20px">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="font-display text-xl font-bold" id="modal-title" data-i18n="addBus">Add Bus</h3>
+      <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--input-bg)"><i class="fa-solid fa-xmark text-sm"></i></button>
+    </div>
+    <form id="admin-form" onsubmit="saveBus(event)" class="flex flex-col gap-4">
+      <input type="hidden" id="form-id">
+      <div><label class="text-xs font-semibold block mb-1" data-i18n="formOperator">Operator</label><input type="text" id="form-operator" class="w-full px-4 py-2.5 rounded-xl text-sm" required></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formFrom">From</label><select id="form-from" class="w-full px-4 py-2.5 rounded-xl text-sm" required></select></div>
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formTo">To</label><select id="form-to" class="w-full px-4 py-2.5 rounded-xl text-sm" required></select></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formDepart">Departure</label><input type="time" id="form-dep" class="w-full px-4 py-2.5 rounded-xl text-sm" required></div>
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formArrive">Arrival</label><input type="time" id="form-arr" class="w-full px-4 py-2.5 rounded-xl text-sm" required></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formType">Type</label><select id="form-type" class="w-full px-4 py-2.5 rounded-xl text-sm" required>
+          <option value="AC Sleeper">AC Sleeper</option><option value="AC Seater">AC Seater</option><option value="Non-AC Sleeper">Non-AC Sleeper</option><option value="Non-AC Seater">Non-AC Seater</option><option value="Volvo Multi-Axle">Volvo Multi-Axle</option><option value="AC Semi-Sleeper">AC Semi-Sleeper</option><option value="Luxury">Luxury</option>
+        </select></div>
+        <div><label class="text-xs font-semibold block mb-1" data-i18n="formFare">Fare (INR)</label><input type="number" id="form-fare" class="w-full px-4 py-2.5 rounded-xl text-sm" min="100" required></div>
+      </div>
+      <div><label class="text-xs font-semibold block mb-1" data-i18n="formDuration">Duration</label><input type="text" id="form-duration" class="w-full px-4 py-2.5 rounded-xl text-sm" placeholder="e.g. 8h 30m" required></div>
+      <div class="flex gap-3 mt-2">
+        <button type="button" onclick="closeAdminModal()" class="flex-1 py-3 rounded-xl text-sm font-semibold" style="background:var(--input-bg);border:1px solid var(--border)" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-sm" data-i18n="saveBus">Save Bus</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+const cities = [
+  { id:'hyderabad', name:'Hyderabad', nameHi:'हैदराबाद', state:'Telangana', stateHi:'तेलंगाना', stands:[{name:'MGBS',nameHi:'एमजीबीएस',addr:'Nampally, Hyderabad'},{name:'JBS',nameHi:'जेबीएस',addr:'Jubilee Hills, Hyderabad'}], icon:'fa-mosque' },
+  { id:'bangalore', name:'Bangalore', nameHi:'बैंगलोर', state:'Karnataka', stateHi:'कर्नाटक', stands:[{name:'Majestic',nameHi:'मेजेस्टिक',addr:'Kempegowda Bus Station'},{name:'Shanti Nagar',nameHi:'शांति नगर',addr:'Shanti Nagar, Bangalore'}], icon:'fa-building' },
+  { id:'chennai', name:'Chennai', nameHi:'चेन्नई', state:'Tamil Nadu', stateHi:'तमिलनाडु', stands:[{name:'CMBT',nameHi:'सीएमबीटी',addr:'Koyambedu, Chennai'},{name:'Chennai Central',nameHi:'चेन्नई सेंट्रल',addr:'Parris Corner, Chennai'}], icon:'fa-temple-hindu' },
+  { id:'mumbai', name:'Mumbai', nameHi:'मुंबई', state:'Maharashtra', stateHi:'महाराष्ट्र', stands:[{name:'MSRTC Shivaji Nagar',nameHi:'एमएसआरटीसी शिवाजी नगर',addr:'Shivaji Nagar, Mumbai'},{name:'Borivali Stand',nameHi:'बोरीवली स्टैंड',addr:'Borivali West, Mumbai'}], icon:'fa-landmark' },
+  { id:'delhi', name:'Delhi', nameHi:'दिल्ली', state:'Delhi NCR', stateHi:'दिल्ली एनसीआर', stands:[{name:'ISBT Kashmere Gate',nameHi:'आईएसबीटी कश्मीरी गेट',addr:'Kashmere Gate, Delhi'},{name:'ISBT Sarai Kale Khan',nameHi:'आईएसबीटी सराय काले खान',addr:'Sarai Kale Khan, Delhi'}], icon:'fa-monument' },
+  { id:'pune', name:'Pune', nameHi:'पुणे', state:'Maharashtra', stateHi:'महाराष्ट्र', stands:[{name:'Swargate',nameHi:'स्वरगेट',addr:'Swargate, Pune'},{name:'Shivajinagar',nameHi:'शिवाजीनगर',addr:'Shivajinagar, Pune'}], icon:'fa-archway' },
+  { id:'jaipur', name:'Jaipur', nameHi:'जयपुर', state:'Rajasthan', stateHi:'राजस्थान', stands:[{name:'Sindhi Camp',nameHi:'सिंधी कैंप',addr:'Sindhi Camp, Jaipur'},{name:'Vaishali Nagar',nameHi:'वैशाली नगर',addr:'Vaishali Nagar, Jaipur'}], icon:'fa-fort-awesome' },
+  { id:'kolkata', name:'Kolkata', nameHi:'कोलकाता', state:'West Bengal', stateHi:'पश्चिम बंगाल', stands:[{name:'Esplanade',nameHi:'एस्प्लेनेड',addr:'Esplanade, Kolkata'},{name:'Howrah',nameHi:'हावड़ा',addr:'Howrah Station Area, Kolkata'}], icon:'fa-bridge' },
+  { id:'vijayawada', name:'Vijayawada', nameHi:'विजयवाड़ा', state:'Andhra Pradesh', stateHi:'आंध्र प्रदेश', stands:[{name:'Pandit Nehru Bus Station',nameHi:'पंडित नेहरू बस स्टेशन',addr:'Governorpet, Vijayawada'}], icon:'fa-bridge-water' },
+  { id:'vizag', name:'Visakhapatnam', nameHi:'विशाखापत्तनम', state:'Andhra Pradesh', stateHi:'आंध्र प्रदेश', stands:[{name:'Dwaraka Bus Station',nameHi:'द्वारका बस स्टेशन',addr:'Dwaraka Nagar, Vizag'}], icon:'fa-ship' },
+];
+
+let buses = [
+  { id:1, operator:'APSRTC', from:'hyderabad', to:'bangalore', dep:'21:00', arr:'05:30', duration:'8h 30m', type:'AC Sleeper', fare:1450, seats:12, rating:4.2 },
+  { id:2, operator:'Orange Travels', from:'hyderabad', to:'bangalore', dep:'22:30', arr:'06:30', duration:'8h 00m', type:'Volvo Multi-Axle', fare:1890, seats:8, rating:4.5 },
+  { id:3, operator:'VRL Travels', from:'hyderabad', to:'bangalore', dep:'19:00', arr:'04:00', duration:'9h 00m', type:'Non-AC Sleeper', fare:780, seats:20, rating:3.8 },
+  { id:4, operator:'SRS Travels', from:'hyderabad', to:'bangalore', dep:'23:00', arr:'07:00', duration:'8h 00m', type:'AC Semi-Sleeper', fare:1250, seats:15, rating:4.1 },
+  { id:5, operator:'KPN Travels', from:'hyderabad', to:'bangalore', dep:'15:30', arr:'00:00', duration:'8h 30m', type:'AC Seater', fare:1100, seats:22, rating:4.0 },
+  { id:6, operator:'APSRTC', from:'bangalore', to:'hyderabad', dep:'20:00', arr:'04:30', duration:'8h 30m', type:'AC Sleeper', fare:1450, seats:10, rating:4.3 },
+  { id:7, operator:'Orange Travels', from:'bangalore', to:'hyderabad', dep:'21:30', arr:'05:30', duration:'8h 00m', type:'Volvo Multi-Axle', fare:1890, seats:6, rating:4.6 },
+  { id:8, operator:'VRL Travels', from:'bangalore', to:'hyderabad', dep:'18:00', arr:'03:00', duration:'9h 00m', type:'Non-AC Sleeper', fare:780, seats:18, rating:3.9 },
+  { id:9, operator:'APSRTC', from:'hyderabad', to:'chennai', dep:'20:00', arr:'06:00', duration:'10h 00m', type:'AC Sleeper', fare:1680, seats:14, rating:4.1 },
+  { id:10, operator:'SRS Travels', from:'hyderabad', to:'chennai', dep:'21:30', arr:'07:30', duration:'10h 00m', type:'Volvo Multi-Axle', fare:2200, seats:9, rating:4.4 },
+  { id:11, operator:'KPN Travels', from:'hyderabad', to:'chennai', dep:'17:00', arr:'04:00', duration:'11h 00m', type:'Non-AC Sleeper', fare:920, seats:24, rating:3.7 },
+  { id:12, operator:'TNSTC', from:'chennai', to:'hyderabad', dep:'19:00', arr:'05:00', duration:'10h 00m', type:'AC Sleeper', fare:1680, seats:11, rating:4.0 },
+  { id:13, operator:'Orange Travels', from:'chennai', to:'hyderabad', dep:'20:30', arr:'06:30', duration:'10h 00m', type:'AC Semi-Sleeper', fare:1400, seats:16, rating:4.2 },
+  { id:14, operator:'KSRTC', from:'bangalore', to:'chennai', dep:'06:00', arr:'12:30', duration:'6h 30m', type:'Volvo Multi-Axle', fare:1350, seats:20, rating:4.5 },
+  { id:15, operator:'SRS Travels', from:'bangalore', to:'chennai', dep:'08:00', arr:'14:00', duration:'6h 00m', type:'AC Seater', fare:850, seats:28, rating:4.0 },
+  { id:16, operator:'KPN Travels', from:'bangalore', to:'chennai', dep:'22:00', arr:'04:30', duration:'6h 30m', type:'AC Sleeper', fare:1200, seats:10, rating:4.3 },
+  { id:17, operator:'TNSTC', from:'chennai', to:'bangalore', dep:'07:00', arr:'13:30', duration:'6h 30m', type:'AC Seater', fee:850, seats:25, rating:3.9, fare:850 },
+  { id:18, operator:'KSRTC', from:'chennai', to:'bangalore', dep:'21:00', arr:'03:30', duration:'6h 30m', type:'Volvo Multi-Axle', fare:1350, seats:18, rating:4.4 },
+  { id:19, operator:'MSRTC', from:'mumbai', to:'pune', dep:'06:00', arr:'09:30', duration:'3h 30m', type:'AC Seater', fare:580, seats:30, rating:4.1 },
+  { id:20, operator:'MSRTC', from:'mumbai', to:'pune', dep:'08:00', arr:'11:00', duration:'3h 00m', type:'Non-AC Seater', fare:350, seats:35, rating:3.6 },
+  { id:21, operator:'Neeta Travels', from:'mumbai', to:'pune', dep:'15:00', arr:'18:30', duration:'3h 30m', type:'Volvo Multi-Axle', fare:950, seats:22, rating:4.5 },
+  { id:22, operator:'MSRTC', from:'mumbai', to:'pune', dep:'22:00', arr:'01:30', duration:'3h 30m', type:'AC Sleeper', fare:780, seats:16, rating:4.0 },
+  { id:23, operator:'Neeta Travels', from:'pune', to:'mumbai', dep:'07:00', arr:'10:30', duration:'3h 30m', type:'Volvo Multi-Axle', fare:950, seats:20, rating:4.4 },
+  { id:24, operator:'MSRTC', from:'pune', to:'mumbai', dep:'16:00', arr:'19:30', duration:'3h 30m', type:'AC Seater', fare:580, seats:28, rating:4.0 },
+  { id:25, operator:'RSRTC', from:'delhi', to:'jaipur', dep:'05:30', arr:'11:00', duration:'5h 30m', type:'AC Seater', fare:650, seats:32, rating:4.2 },
+  { id:26, operator:'VRL Travels', from:'delhi', to:'jaipur', dep:'10:00', arr:'15:00', duration:'5h 00m', type:'Volvo Multi-Axle', fare:1200, seats:18, rating:4.5 },
+  { id:27, operator:'RSRTC', from:'delhi', to:'jaipur', dep:'22:00', arr:'04:00', duration:'6h 00m', type:'AC Sleeper', fare:980, seats:14, rating:4.0 },
+  { id:28, operator:'RSRTC', from:'jaipur', to:'delhi', dep:'06:00', arr:'11:30', duration:'5h 30m', type:'AC Seater', fare:650, seats:30, rating:4.1 },
+  { id:29, operator:'VRL Travels', from:'jaipur', to:'delhi', dep:'21:00', arr:'03:00', duration:'6h 00m', type:'Volvo Multi-Axle', fare:1200, seats:15, rating:4.3 },
+  { id:30, operator:'APSRTC', from:'hyderabad', to:'vijayawada', dep:'05:30', arr:'10:00', duration:'4h 30m', type:'AC Seater', fare:520, seats:36, rating:4.0 },
+  { id:31, operator:'APSRTC', from:'hyderabad', to:'vijayawada', dep:'14:00', arr:'18:30', duration:'4h 30m', type:'Non-AC Seater', fare:280, seats:40, rating:3.5 },
+  { id:32, operator:'APSRTC', from:'vijayawada', to:'hyderabad', dep:'06:00', arr:'10:30', duration:'4h 30m', type:'AC Seater', fare:520, seats:34, rating:4.1 },
+  { id:33, operator:'TNSTC', from:'chennai', to:'vizag', dep:'16:00', arr:'06:00', duration:'14h 00m', type:'AC Sleeper', fare:2100, seats:12, rating:3.8 },
+  { id:34, operator:'SRS Travels', from:'chennai', to:'vizag', dep:'18:00', arr:'07:00', duration:'13h 00m', type:'Volvo Multi-Axle', fare:2500, seats:10, rating:4.2 },
+  { id:35, operator:'DTC', from:'delhi', to:'mumbai', dep:'17:00', arr:'08:00', duration:'15h 00m', type:'AC Sleeper', fare:2200, seats:18, rating:3.9 },
+  { id:36, operator:'VRL Travels', from:'delhi', to:'mumbai', dep:'19:00', arr:'09:00', duration:'14h 00m', type:'Volvo Multi-Axle', fare:2800, seats:12, rating:4.4 },
+];
+
+const popularRoutes = [
+  { from:'hyderabad', to:'bangalore', buses:5, minFare:780 },
+  { from:'hyderabad', to:'chennai', buses:3, minFare:920 },
+  { from:'bangalore', to:'chennai', buses:3, minFare:850 },
+  { from:'mumbai', to:'pune', buses:4, minFare:350 },
+  { from:'delhi', to:'jaipur', buses:3, minFare:650 },
+  { from:'delhi', to:'mumbai', buses:2, minFare:2200 },
+  { from:'hyderabad', to:'vijayawada', buses:2, minFare:280 },
+  { from:'chennai', to:'vizag', buses:2, minFare:2100 },
+];
+
+/* City departure board data */
+const cityDepartures = {
+  hyderabad: [
+    { route:'Hyd → Bangalore', busNo:'AP 09 TZ 1234', dep:'21:00', platform:'3', status:'On Time' },
+    { route:'Hyd → Chennai', busNo:'AP 09 XK 5678', dep:'20:00', platform:'5', status:'On Time' },
+    { route:'Hyd → Vijayawada', busNo:'AP 09 YU 9012', dep:'05:30', platform:'1', status:'Delayed 15min' },
+    { route:'Hyd → Mumbai', busNo:'AP 09 AB 3456', dep:'17:00', platform:'7', status:'On Time' },
+    { route:'Hyd → Delhi', busNo:'AP 09 CD 7890', dep:'19:00', platform:'2', status:'Arrived' },
+    { route:'Hyd → Pune', busNo:'AP 09 EF 2345', dep:'22:00', platform:'4', status:'On Time' },
+  ],
+  bangalore: [
+    { route:'Blr → Chennai', busNo:'KA 01 AB 1234', dep:'06:00', platform:'2', status:'On Time' },
+    { route:'Blr → Hyderabad', busNo:'KA 01 CD 5678', dep:'20:00', platform:'5', status:'On Time' },
+    { route:'Blr → Mumbai', busNo:'KA 01 EF 9012', dep:'18:00', platform:'3', status:'Delayed 10min' },
+    { route:'Blr → Pune', busNo:'KA 01 GH 3456', dep:'21:00', platform:'1', status:'On Time' },
+    { route:'Blr → Goa', busNo:'KA 01 IJ 7890', dep:'22:30', platform:'4', status:'On Time' },
+  ],
+  chennai: [
+    { route:'Chn → Bangalore', busNo:'TN 01 AB 1234', dep:'07:00', platform:'3', status:'On Time' },
+    { route:'Chn → Hyderabad', busNo:'TN 01 CD 5678', dep:'19:00', platform:'6', status:'On Time' },
+    { route:'Chn → Vizag', busNo:'TN 01 EF 9012', dep:'16:00', platform:'2', status:'Delayed 20min' },
+    { route:'Chn → Coimbatore', busNo:'TN 01 GH 3456', dep:'08:00', platform:'1', status:'Arrived' },
+    { route:'Chn → Madurai', busNo:'TN 01 IJ 7890', dep:'09:30', platform:'4', status:'On Time' },
+  ],
+  mumbai: [
+    { route:'Mum → Pune', busNo:'MH 01 AB 1234', dep:'06:00', platform:'8', status:'On Time' },
+    { route:'Mum → Pune', busNo:'MH 01 CD 5678', dep:'08:00', platform:'9', status:'On Time' },
+    { route:'Mum → Hyderabad', busNo:'MH 01 EF 9012', dep:'17:00', platform:'3', status:'Delayed 5min' },
+    { route:'Mum → Goa', busNo:'MH 01 GH 3456', dep:'20:00', platform:'5', status:'On Time' },
+    { route:'Mum → Ahmedabad', busNo:'MH 01 IJ 7890', dep:'19:00', platform:'2', status:'On Time' },
+  ],
+  delhi: [
+    { route:'Del → Jaipur', busNo:'DL 01 AB 1234', dep:'05:30', platform:'12', status:'On Time' },
+    { route:'Del → Jaipur', busNo:'DL 01 CD 5678', dep:'10:00', platform:'8', status:'On Time' },
+    { route:'Del → Mumbai', busNo:'DL 01 EF 9012', dep:'17:00', platform:'5', status:'On Time' },
+    { route:'Del → Chandigarh', busNo:'DL 01 GH 3456', dep:'06:00', platform:'3', status:'Delayed 10min' },
+    { route:'Del → Agra', busNo:'DL 01 IJ 7890', dep:'07:30', platform:'7', status:'Arrived' },
+    { route:'Del → Lucknow', busNo:'DL 01 KL 2345', dep:'21:00', platform:'10', status:'On Time' },
+  ],
+  pune: [
+    { route:'Pune → Mumbai', busNo:'MH 12 AB 1234', dep:'07:00', platform:'4', status:'On Time' },
+    { route:'Pune → Mumbai', busNo:'MH 12 CD 5678', dep:'16:00', platform:'5', status:'On Time' },
+    { route:'Pune → Bangalore', busNo:'MH 12 EF 9012', dep:'18:00', platform:'2', status:'On Time' },
+    { route:'Pune → Goa', busNo:'MH 12 GH 3456', dep:'21:00', platform:'1', status:'Delayed 15min' },
+  ],
+  jaipur: [
+    { route:'Jpr → Delhi', busNo:'RJ 01 AB 1234', dep:'06:00', platform:'3', status:'On Time' },
+    { route:'Jpr → Delhi', busNo:'RJ 01 CD 5678', dep:'21:00', platform:'5', status:'On Time' },
+    { route:'Jpr → Udaipur', busNo:'RJ 01 EF 9012', dep:'08:00', platform:'1', status:'Arrived' },
+    { route:'Jpr → Jodhpur', busNo:'RJ 01 GH 3456', dep:'17:00', platform:'2', status:'On Time' },
+  ],
+  kolkata: [
+    { route:'Kol → Durgapur', busNo:'WB 01 AB 1234', dep:'07:00', platform:'4', status:'On Time' },
+    { route:'Kol → Siliguri', busNo:'WB 01 CD 5678', dep:'19:00', platform:'2', status:'On Time' },
+    { route:'Kol → Dhanbad', busNo:'WB 01 EF 9012', dep:'20:00', platform:'6', status:'Delayed 10min' },
+  ],
+  vijayawada: [
+    { route:'Vjw → Hyderabad', busNo:'AP 09 AB 1234', dep:'06:00', platform:'1', status:'On Time' },
+    { route:'Vjw → Chennai', busNo:'AP 09 CD 5678', dep:'18:00', platform:'3', status:'On Time' },
+    { route:'Vjw → Vizag', busNo:'AP 09 EF 9012', dep:'07:30', platform:'2', status:'On Time' },
+  ],
+  vizag: [
+    { route:'Vzg → Chennai', busNo:'AP 09 AB 1234', dep:'17:00', platform:'2', status:'On Time' },
+    { route:'Vzg → Vijayawada', busNo:'AP 09 CD 5678', dep:'08:00', platform:'1', status:'Arrived' },
+    { route:'Vzg → Hyderabad', busNo:'AP 09 EF 9012', dep:'19:00', platform:'3', status:'On Time' },
+  ],
+};
+
+/* ==================== TRANSLATIONS ==================== */
+const i18n = {
+  en: {
+    logo:'BusYatri', navHome:'Home', navCities:'Cities', navLive:'Live Status', navAdmin:'Admin',
+    heroTitle:'Travel Smarter Across India', heroSub:'Check bus timings, routes & live status for every major bus stand',
+    selectFrom:'Select From City', selectTo:'Select To City', searchBuses:'Search Buses',
+    popularRoutes:'Popular Routes', popularRoutesSub:'Most searched bus routes across India',
+    majorCities:'Major Cities', majorCitiesSub:'Explore bus stand timings for top cities',
+    statCities:'Cities Covered', statRoutes:'Bus Routes', statDaily:'Daily Buses', statTravelers:'Happy Travelers',
+    filters:'Filters', filterAll:'All', filterMorning:'Morning', filterAfternoon:'Afternoon', filterNight:'Night', filterPrice:'Price Range:',
+    noBuses:'No buses found for this route', noBusesSub:'Try a different date or city combination',
+    busStands:'Bus Stands', departureBoard:'Departure Board', routesFrom:'Routes From ',
+    thRoute:'Route', thBusNo:'Bus No', thDepart:'Departure', thPlatform:'Platform', thStatus:'Status',
+    liveTracking:'Live Bus Tracking', liveTrackingSub:'Enter bus number to check real-time status',
+    trackBus:'Track Bus', departed:'Departed', arriving:'Arriving', eta:'ETA', delay:'Delay', speed:'Speed',
+    enterBusNo:'Enter a bus number to track',
+    adminPanel:'Admin Panel', adminSub:'Manage bus schedules, routes and timings',
+    addBus:'Add Bus', editBus:'Edit Bus', totalBuses:'Total Buses', totalRoutes:'Total Routes', totalCities:'Cities', avgFare:'Avg Fare',
+    thOperator:'Operator', thRoute2:'Route', thTime:'Time', thType:'Type', thFare:'Fare', thActions:'Actions',
+    formOperator:'Operator', formFrom:'From', formTo:'To', formDepart:'Departure', formArrive:'Arrival', formType:'Type', formFare:'Fare (INR)', formDuration:'Duration',
+    cancel:'Cancel', saveBus:'Save Bus',
+    backHome:'Back to Home', seatsLeft:'seats left', bookNow:'Book Now',
+    footerDesc:'Your trusted companion for bus travel across India. Check timings, track buses, and plan your journey with ease.',
+    footerQuickLinks:'Quick Links', footerContact:'Contact', footerRights:'All rights reserved.',
+    toastAdded:'Bus added successfully', toastUpdated:'Bus updated successfully', toastDeleted:'Bus deleted successfully',
+    toastSearch:'Please select both cities', toastTrack:'Enter a bus number to track',
+    onTime:'On Time', delayed:'Delayed', arrived:'Arrived',
+  },
+  hi: {
+    logo:'बसयात्री', navHome:'होम', navCities:'शहर', navLive:'लाइव स्टेटस', navAdmin:'एडमिन',
+    heroTitle:'भारत में स्मार्ट यात्रा करें', heroSub:'हर प्रमुख बस स्टैंड के लिए बस टाइमिंग, रूट और लाइव स्टेटस देखें',
+    selectFrom:'शहर से चुनें', selectTo:'शहर तक चुनें', searchBuses:'बस खोजें',
+    popularRoutes:'लोकप्रिय रूट', popularRoutesSub:'भारत भर में सबसे अधिक खोजे गए बस रूट',
+    majorCities:'प्रमुख शहर', majorCitiesSub:'शीर्ष शहरों के बस स्टैंड टाइमिंग देखें',
+    statCities:'शहर कवर किए', statRoutes:'बस रूट', statDaily:'दैनिक बसें', statTravelers:'खुश यात्री',
+    filters:'फ़िल्टर', filterAll:'सभी', filterMorning:'सुबह', filterAfternoon:'दोपहर', filterNight:'रात', filterPrice:'कीमत सीमा:',
+    noBuses:'इस रूट पर कोई बस नहीं मिली', noBusesSub:'अलग तारीख या शहर का प्रयास करें',
+    busStands:'बस स्टैंड', departureBoard:'प्रस्थान बोर्ड', routesFrom:'रूट - ',
+    thRoute:'रूट', thBusNo:'बस नं.', thDepart:'प्रस्थान', thPlatform:'प्लेटफ़ॉर्म', thStatus:'स्टेटस',
+    liveTracking:'लाइव बस ट्रैकिंग', liveTrackingSub:'रियल-टाइम स्टेटस देखने के लिए बस नंबर दर्ज करें',
+    trackBus:'ट्रैक करें', departed:'रवाना', arriving:'आ रही है', eta:'अनुमानित समय', delay:'देरी', speed:'गति',
+    enterBusNo:'ट्रैक करने के लिए बस नंबर दर्ज करें',
+    adminPanel:'एडमिन पैनल', adminSub:'बस शेड्यूल, रूट और टाइमिंग प्रबंधित करें',
+    addBus:'बस जोड़ें', editBus:'बस संपादित करें', totalBuses:'कुल बसें', totalRoutes:'कुल रूट', totalCities:'शहर', avgFare:'औसत किराया',
+    thOperator:'ऑपरेटर', thRoute2:'रूट', thTime:'समय', thType:'प्रकार', thFare:'किराया', thActions:'कार्रवाई',
+    formOperator:'ऑपरेटर', formFrom:'से', formTo:'तक', formDepart:'प्रस्थान', formArrive:'आगमन', formType:'प्रकार', formFare:'किराया (₹)', formDuration:'अवधि',
+    cancel:'रद्द करें', saveBus:'बस सहेजें',
+    backHome:'होम पर वापस', seatsLeft:'सीट बची', bookNow:'बुक करें',
+    footerDesc:'भारत भर में बस यात्रा के लिए आपका विश्वसनीय साथी। टाइमिंग देखें, बसें ट्रैक करें, और आसानी से यात्रा की योजना बनाएं।',
+    footerQuickLinks:'त्वरित लिंक', footerContact:'संपर्क', footerRights:'सर्वाधिकार सुरक्षित।',
+    toastAdded:'बस सफलतापूर्वक जोड़ी गई', toastUpdated:'बस सफलतापूर्वक अपडेट की गई', toastDeleted:'बस सफलतापूर्वक हटाई गई',
+    toastSearch:'कृपया दोनों शहर चुनें', toastTrack:'ट्रैक करने के लिए बस नंबर दर्ज करें',
+    onTime:'समय पर', delayed:'देरी से', arrived:'पहुंच गई',
+  }
+};
+
+/* ==================== STATE ==================== */
+let currentLang = 'en';
+let currentPage = 'home';
+let currentFilter = 'all';
+let maxPrice = 3000;
+let adminEditId = null;
+let nextBusId = 100;
+
+/* ==================== UTILITIES ==================== */
+function t(key) { return i18n[currentLang][key] || key; }
+function getCity(id) { return cities.find(c => c.id === id); }
+function cityName(id) { const c = getCity(id); return c ? (currentLang === 'hi' ? c.nameHi : c.name) : id; }
+
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3000);
+}
+
+function getBadgeClass(type) {
+  if (type.includes('Volvo')) return 'badge-volvo';
+  if (type.includes('Non-AC')) return 'badge-nonac';
+  if (type.includes('Sleeper')) return 'badge-ac';
+  return 'badge-ac';
+}
+
+function getStatusStyle(s) {
+  if (s === 'On Time' || s === 'समय पर') return 'background:#E8F5E9;color:#2E7D32';
+  if (s === 'Arrived' || s === 'पहुंच गई') return 'background:#E3F2FD;color:#1565C0';
+  return 'background:#FFF3E0;color:#E65100';
+}
+
+function formatFare(n) { return '₹' + n.toLocaleString('en-IN'); }
+
+/* ==================== DARK MODE ==================== */
+function toggleDark() {
+  document.documentElement.classList.toggle('dark');
+  const isDark = document.documentElement.classList.contains('dark');
+  document.getElementById('dark-icon').className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+}
+
+/* ==================== LANGUAGE ==================== */
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'hi' : 'en';
+  document.getElementById('lang-btn').textContent = currentLang === 'en' ? 'HI' : 'EN';
+  /* Update all data-i18n elements */
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[currentLang][key] !== undefined) el.textContent = i18n[currentLang][key];
+  });
+  /* Re-render dynamic content */
+  populateCitySelects();
+  renderPopularRoutes();
+  renderMajorCities();
+  renderCitiesDropdown();
+  if (currentPage === 'results') renderBusResults();
+  if (currentPage === 'city') renderCityPage(state.selectedCityId);
+  if (currentPage === 'admin') renderAdminTable();
+}
+
+/* ==================== NAVIGATION ==================== */
+const state = { selectedCityId: null };
+
+function navigateTo(page, params = {}) {
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const navEl = document.querySelector(`[data-nav="${page}"]`);
+  if (navEl) navEl.classList.add('active');
+  currentPage = page;
+  const target = document.getElementById('page-' + page);
+  /* Small delay for transition effect */
+  setTimeout(() => { target.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 50);
+
+  if (page === 'results') renderBusResults();
+  if (page === 'city') { state.selectedCityId = params.cityId; renderCityPage(params.cityId); }
+  if (page === 'admin') renderAdminTable();
+}
+
+/* ==================== MOBILE MENU ==================== */
+function toggleMobileMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+/* ==================== CITIES DROPDOWN ==================== */
+function renderCitiesDropdown() {
+  const dd = document.getElementById('cities-dropdown');
+  const ml = document.getElementById('mobile-cities-list');
+  const majorIds = ['hyderabad','bangalore','chennai','mumbai','delhi','pune','jaipur','kolkata','vijayawada','vizag'];
+  let html = '';
+  majorIds.forEach(id => {
+    const c = getCity(id);
+    if (!c) return;
+    const name = currentLang === 'hi' ? c.nameHi : c.name;
+    html += `<a href="#" class="block px-4 py-2 text-sm hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors" onclick="navigateTo('city',{cityId:'${id}'});closeCitiesDD();return false">${name}</a>`;
+  });
+  dd.innerHTML = html;
+  ml.innerHTML = html;
+}
+function toggleCitiesDropdown() { document.getElementById('cities-dropdown').classList.toggle('hidden'); }
+function closeCitiesDD() { document.getElementById('cities-dropdown').classList.add('hidden'); }
+document.addEventListener('click', e => { if (!e.target.closest('[data-nav="cities"]') && !e.target.closest('#cities-dropdown')) closeCitiesDD(); });
+
+/* ==================== POPULATE CITY SELECTS ==================== */
+function populateCitySelects() {
+  const selects = ['search-from','search-to','form-from','form-to'];
+  const majorIds = ['hyderabad','bangalore','chennai','mumbai','delhi','pune','jaipur','kolkata','vijayawada','vizag'];
+  selects.forEach(sid => {
+    const sel = document.getElementById(sid);
+    if (!sel) return;
+    const val = sel.value;
+    const isSearch = sid.startsWith('search');
+    let html = `<option value="">${isSearch ? (sid.includes('from') ? t('selectFrom') : t('selectTo')) : ''}</option>`;
+    majorIds.forEach(id => { html += `<option value="${id}">${cityName(id)}</option>`; });
+    sel.innerHTML = html;
+    sel.value = val;
+  });
+}
+
+/* ==================== SWAP CITIES ==================== */
+function swapCities() {
+  const f = document.getElementById('search-from');
+  const t = document.getElementById('search-to');
+  const tmp = f.value; f.value = t.value; t.value = tmp;
+}
+
+/* ==================== SEARCH BUSES ==================== */
+function searchBuses() {
+  const from = document.getElementById('search-from').value;
+  const to = document.getElementById('search-to').value;
+  if (!from || !to) { showToast(t('toastSearch'), 'error'); return; }
+  navigateTo('results');
+}
+
+/* ==================== RENDER BUS RESULTS ==================== */
+function renderBusResults() {
+  const from = document.getElementById('search-from').value;
+  const to = document.getElementById('search-to').value;
+  const date = document.getElementById('search-date').value;
+  document.getElementById('results-route-title').textContent = `${cityName(from)} → ${cityName(to)}`;
+  document.getElementById('results-route-date').textContent = date ? new Date(date).toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) : '';
+
+  let filtered = buses.filter(b => b.from === from && b.to === to);
+
+  /* Apply filters */
+  if (currentFilter !== 'all') {
+    if (['AC','Non-AC','Sleeper','Volvo'].includes(currentFilter)) {
+      filtered = filtered.filter(b => b.type.includes(currentFilter));
+    } else if (currentFilter === 'morning') {
+      filtered = filtered.filter(b => { const h = parseInt(b.dep); return h >= 5 && h < 12; });
+    } else if (currentFilter === 'afternoon') {
+      filtered = filtered.filter(b => { const h = parseInt(b.dep); return h >= 12 && h < 18; });
+    } else if (currentFilter === 'night') {
+      filtered = filtered.filter(b => { const h = parseInt(b.dep); return h >= 18 || h < 5; });
+    }
+  }
+  filtered = filtered.filter(b => b.fare <= maxPrice);
+
+  document.getElementById('results-count').textContent = `${filtered.length} ${currentLang === 'hi' ? 'बसें' : 'buses'}`;
+
+  const list = document.getElementById('bus-list');
+  const noRes = document.getElementById('no-results');
+
+  if (filtered.length === 0) { list.innerHTML = ''; noRes.classList.remove('hidden'); return; }
+  noRes.classList.add('hidden');
+
+  list.innerHTML = filtered.map(b => {
+    const seatColor = b.seats <= 5 ? '#C62828' : b.seats <= 10 ? '#E65100' : '#2E7D32';
+    const stars = '★'.repeat(Math.floor(b.rating)) + (b.rating % 1 >= 0.5 ? '½' : '');
+    return `
+    <div class="card p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <h3 class="font-display text-lg font-bold">${b.operator}</h3>
+            <span class="badge ${getBadgeClass(b.type)}">${b.type}</span>
+          </div>
+          <div class="flex items-center gap-1 text-xs mb-3" style="color:var(--muted)">
+            <span style="color:#F59E0B">${stars}</span>
+            <span>${b.rating}</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-center">
+              <p class="font-display text-xl font-bold">${b.dep}</p>
+              <p class="text-xs" style="color:var(--muted)">${cityName(b.from).substring(0,3).toUpperCase()}</p>
+            </div>
+            <div class="flex-1 flex flex-col items-center">
+              <p class="text-xs mb-1" style="color:var(--muted)">${b.duration}</p>
+              <div class="w-full h-px relative" style="background:var(--border)">
+                <div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full" style="background:#E65100"></div>
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full" style="background:#1565C0"></div>
+                <i class="fa-solid fa-bus absolute left-1/2 -translate-x-1/2 -top-3 text-xs" style="color:var(--muted)"></i>
+              </div>
+            </div>
+            <div class="text-center">
+              <p class="font-display text-xl font-bold">${b.arr}</p>
+              <p class="text-xs" style="color:var(--muted)">${cityName(b.to).substring(0,3).toUpperCase()}</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex lg:flex-col items-center lg:items-end justify-between lg:justify-center gap-3 lg:min-w-[140px]">
+          <div class="text-right">
+            <p class="font-display text-2xl font-bold" style="color:#E65100">${formatFare(b.fare)}</p>
+            <p class="text-xs" style="color:${seatColor}"><i class="fa-solid fa-couch mr-1"></i>${b.seats} ${t('seatsLeft')}</p>
+          </div>
+          <button class="btn-primary px-6 py-2.5 rounded-xl text-sm w-full lg:w-auto" onclick="showToast('${currentLang === "hi" ? "बुकिंग जल्द उपलब्ध होगी" : "Booking coming soon"}','info')">${t('bookNow')}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== FILTERS ==================== */
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('#filter-chips .filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === f);
+  });
+  renderBusResults();
+}
+function updatePriceFilter(v) {
+  maxPrice = parseInt(v);
+  document.getElementById('price-label').textContent = v;
+  renderBusResults();
+}
+
+/* ==================== POPULAR ROUTES ==================== */
+function renderPopularRoutes() {
+  const el = document.getElementById('popular-routes');
+  el.innerHTML = popularRoutes.map(r => `
+    <div class="card p-5 cursor-pointer" onclick="document.getElementById('search-from').value='${r.from}';document.getElementById('search-to').value='${r.to}';searchBuses();">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#FFF3E0,#FFE0B2)"><i class="fa-solid fa-route" style="color:#E65100"></i></div>
+        <div>
+          <p class="font-display font-bold text-sm">${cityName(r.from)} → ${cityName(r.to)}</p>
+          <p class="text-xs" style="color:var(--muted)">${r.buses} ${currentLang === 'hi' ? 'बसें' : 'buses'}</p>
+        </div>
+      </div>
+      <p class="text-xs" style="color:var(--muted)">Starting from <span class="font-bold" style="color:#E65100">${formatFare(r.minFare)}</span></p>
+    </div>
+  `).join('');
+}
+
+/* ==================== MAJOR CITIES ==================== */
+function renderMajorCities() {
+  const majorIds = ['hyderabad','bangalore','chennai','mumbai','delhi'];
+  const el = document.getElementById('major-cities');
+  el.innerHTML = majorIds.map(id => {
+    const c = getCity(id);
+    const name = currentLang === 'hi' ? c.nameHi : c.name;
+    const stateName = currentLang === 'hi' ? c.stateHi : c.state;
+    const busCount = buses.filter(b => b.from === id || b.to === id).length;
+    const gradients = ['#E65100,#FF8F00','#1565C0,#42A5F5','#2E7D32,#66BB6A','#7B1FA2,#CE93D8','#C62828,#EF5350'];
+    const gi = majorIds.indexOf(id);
+    return `
+    <div class="card p-5 text-center cursor-pointer group" onclick="navigateTo('city',{cityId:'${id}'})">
+      <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center transition-transform group-hover:scale-110" style="background:linear-gradient(135deg,${gradients[gi]})">
+        <i class="fa-solid ${c.icon} text-white text-xl"></i>
+      </div>
+      <h3 class="font-display font-bold text-base">${name}</h3>
+      <p class="text-xs" style="color:var(--muted)">${stateName}</p>
+      <p class="text-xs mt-1 font-medium" style="color:#E65100">${busCount} ${currentLang === 'hi' ? 'रूट' : 'routes'}</p>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== CITY PAGE ==================== */
+function renderCityPage(cityId) {
+  const c = getCity(cityId);
+  if (!c) return;
+  const name = currentLang === 'hi' ? c.nameHi : c.name;
+  const stateName = currentLang === 'hi' ? c.stateHi : c.state;
+  document.getElementById('city-name').textContent = name;
+  document.getElementById('city-state').textContent = stateName;
+  document.getElementById('routes-from-name').textContent = name;
+
+  /* Stands */
+  const standsEl = document.getElementById('city-stands');
+  standsEl.innerHTML = c.stands.map(s => {
+    const sName = currentLang === 'hi' ? s.nameHi : s.name;
+    return `
+    <div class="card p-5">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#FFF3E0"><i class="fa-solid fa-map-pin" style="color:#E65100"></i></div>
+        <div><h4 class="font-display font-bold">${sName}</h4><p class="text-xs mt-1" style="color:var(--muted)">${s.addr}</p></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  /* Departure board */
+  const deps = cityDepartures[cityId] || [];
+  document.getElementById('city-departures').innerHTML = deps.map(d => {
+    let statusText = d.status;
+    if (currentLang === 'hi') {
+      if (d.status === 'On Time') statusText = 'समय पर';
+      else if (d.status === 'Arrived') statusText = 'पहुंच गई';
+      else statusText = d.status.replace('Delayed', 'देरी').replace('min', 'मिनट');
+    }
+    return `<tr class="admin-row" style="border-top:1px solid var(--border)">
+      <td class="px-4 py-3 font-medium text-sm">${d.route}</td>
+      <td class="px-4 py-3 text-sm font-mono">${d.busNo}</td>
+      <td class="px-4 py-3 font-display font-bold">${d.dep}</td>
+      <td class="px-4 py-3 text-sm">${d.platform}</td>
+      <td class="px-4 py-3"><span class="badge" style="${getStatusStyle(statusText)}">${statusText}</span></td>
+    </tr>`;
+  }).join('');
+
+  /* Routes from city */
+  const routeBuses = buses.filter(b => b.from === cityId);
+  const uniqueTo = [...new Set(routeBuses.map(b => b.to))];
+  document.getElementById('city-routes').innerHTML = uniqueTo.map(toId => {
+    const toCity = getCity(toId);
+    if (!toCity) return '';
+    const toName = currentLang === 'hi' ? toCity.nameHi : toCity.name;
+    const count = routeBuses.filter(b => b.to === toId).length;
+    const minFare = Math.min(...routeBuses.filter(b => b.to === toId).map(b => b.fare));
+    return `
+    <div class="card p-5 cursor-pointer" onclick="document.getElementById('search-from').value='${cityId}';document.getElementById('search-to').value='${toId}';searchBuses();">
+      <div class="flex items-center justify-between">
+        <div><h4 class="font-display font-bold">${name} → ${toName}</h4><p class="text-xs mt-1" style="color:var(--muted)">${count} ${currentLang === 'hi' ? 'बसें' : 'buses'}</p></div>
+        <p class="font-display font-bold" style="color:#E65100">${formatFare(minFare)}</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== LIVE TRACKING ==================== */
+function trackBus() {
+  const input = document.getElementById('track-input').value.trim();
+  if (!input) { showToast(t('toastTrack'), 'error'); return; }
+  document.getElementById('track-empty').classList.add('hidden');
+  document.getElementById('track-result').classList.remove('hidden');
+
+  /* Simulated data */
+  const statuses = ['On Time','Delayed','Arrived'];
+  const statusHi = ['समय पर','देरी से','पहुंच गई'];
+  const si = Math.floor(Math.random() * 3);
+  const status = currentLang === 'hi' ? statusHi[si] : statuses[si];
+  const progress = si === 2 ? 100 : si === 0 ? 40 + Math.random() * 30 : 20 + Math.random() * 40;
+
+  document.getElementById('track-bus-name').textContent = ['APSRTC','Orange Travels','VRL Travels','MSRTC','KSRTC','SRS Travels'][Math.floor(Math.random()*6)];
+  document.getElementById('track-bus-number').textContent = input.toUpperCase();
+
+  const badge = document.getElementById('track-status-badge');
+  badge.textContent = status;
+  badge.style.cssText = getStatusStyle(status);
+
+  /* Random cities */
+  const rc = cities.sort(() => Math.random() - 0.5);
+  document.getElementById('track-from').textContent = (currentLang === 'hi' ? rc[0].nameHi : rc[0].name).substring(0,8);
+  document.getElementById('track-to').textContent = (currentLang === 'hi' ? rc[1].nameHi : rc[1].name).substring(0,8);
+
+  document.getElementById('track-eta').textContent = si === 2 ? '0 min' : Math.floor(60 + Math.random() * 180) + ' min';
+  document.getElementById('track-delay').textContent = si === 1 ? Math.floor(5 + Math.random() * 25) + ' min' : si === 2 ? '--' : '0 min';
+  document.getElementById('track-speed').textContent = Math.floor(30 + Math.random() * 50) + ' km/h';
+
+  document.getElementById('track-update-text').textContent = currentLang === 'hi'
+    ? `अपडेट: अभी • स्थान अंतिम 2 मिनट पहले अपडेट किया गया`
+    : `Updated: Just now • Location updated 2 min ago`;
+
+  /* Animate progress bar */
+  const bar = document.getElementById('track-bar');
+  bar.style.width = '0%';
+  setTimeout(() => { bar.style.width = progress + '%'; }, 100);
+}
+
+/* ==================== ADMIN PANEL ==================== */
+function renderAdminTable() {
+  const body = document.getElementById('admin-table-body');
+  body.innerHTML = buses.map(b => `
+    <tr class="admin-row" style="border-top:1px solid var(--border)">
+      <td class="px-4 py-3 font-medium text-sm">${b.operator}</td>
+      <td class="px-4 py-3 text-sm">${cityName(b.from)} → ${cityName(b.to)}</td>
+      <td class="px-4 py-3 text-sm font-mono">${b.dep} - ${b.arr}</td>
+      <td class="px-4 py-3"><span class="badge ${getBadgeClass(b.type)}">${b.type}</span></td>
+      <td class="px-4 py-3 font-display font-bold" style="color:#E65100">${formatFare(b.fare)}</td>
+      <td class="px-4 py-3">
+        <div class="flex gap-2">
+          <button onclick="editBus(${b.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background:#E3F2FD;color:#1565C0" title="Edit"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="deleteBus(${b.id})" class="w-8 h-8 rounded-lg flex items-center justify-center text-xs" style="background:#FFEBEE;color:#C62828" title="Delete"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  /* Stats */
+  document.getElementById('admin-total-buses').textContent = buses.length;
+  const uniqueRoutes = new Set(buses.map(b => b.from + '-' + b.to));
+  document.getElementById('admin-total-routes').textContent = uniqueRoutes.size;
+  const uniqueCities = new Set([...buses.map(b => b.from), ...buses.map(b => b.to)]);
+  document.getElementById('admin-total-cities').textContent = uniqueCities.size;
+  const avgFare = Math.round(buses.reduce((s, b) => s + b.fare, 0) / buses.length);
+  document.getElementById('admin-avg-fare').textContent = formatFare(avgFare);
+}
+
+function openAdminModal(id = null) {
+  adminEditId = id;
+  const modal = document.getElementById('admin-modal');
+  modal.classList.add('open');
+  document.getElementById('modal-title').textContent = id ? t('editBus') : t('addBus');
+  populateCitySelects();
+
+  if (id) {
+    const b = buses.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('form-id').value = b.id;
+    document.getElementById('form-operator').value = b.operator;
+    document.getElementById('form-from').value = b.from;
+    document.getElementById('form-to').value = b.to;
+    document.getElementById('form-dep').value = b.dep;
+    document.getElementById('form-arr').value = b.arr;
+    document.getElementById('form-type').value = b.type;
+    document.getElementById('form-fare').value = b.fare;
+    document.getElementById('form-duration').value = b.duration;
+  } else {
+    document.getElementById('admin-form').reset();
+    document.getElementById('form-id').value = '';
+  }
+}
+
+function closeAdminModal() {
+  document.getElementById('admin-modal').classList.remove('open');
+  adminEditId = null;
+}
+
+function saveBus(e) {
+  e.preventDefault();
+  const data = {
+    operator: document.getElementById('form-operator').value,
+    from: document.getElementById('form-from').value,
+    to: document.getElementById('form-to').value,
+    dep: document.getElementById('form-dep').value,
+    arr: document.getElementById('form-arr').value,
+    type: document.getElementById('form-type').value,
+    fare: parseInt(document.getElementById('form-fare').value),
+    duration: document.getElementById('form-duration').value,
+  };
+
+  if (adminEditId) {
+    const idx = buses.findIndex(b => b.id === adminEditId);
+    if (idx !== -1) { buses[idx] = { ...buses[idx], ...data }; }
+    showToast(t('toastUpdated'));
+  } else {
+    buses.push({ id: nextBusId++, ...data, seats: Math.floor(10 + Math.random() * 25), rating: (3.5 + Math.random() * 1.5).toFixed(1) * 1 });
+    showToast(t('toastAdded'));
+  }
+  closeAdminModal();
+  renderAdminTable();
+}
+
+function editBus(id) { openAdminModal(id); }
+function deleteBus(id) {
+  buses = buses.filter(b => b.id !== id);
+  showToast(t('toastDeleted'));
+  renderAdminTable();
+}
+
+/* ==================== ANIMATED COUNTERS ==================== */
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const duration = 2000;
+    const start = performance.now();
+    function tick(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(eased * target);
+      el.textContent = current >= 1000000 ? (current / 1000000).toFixed(1) + 'M+' : current >= 1000 ? (current / 1000).toFixed(current >= 10000 ? 0 : 1) + 'K+' : current + '+';
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* Observe stats section */
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCounters(); statsObserver.disconnect(); } });
+}, { threshold: 0.3 });
+
+/* ==================== INIT ==================== */
+function init() {
+  /* Set min date to today */
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('search-date').value = today;
+  document.getElementById('search-date').min = today;
+
+  /* Populate selects */
+  populateCitySelects();
+
+  /* Render sections */
+  renderCitiesDropdown();
+  renderPopularRoutes();
+  renderMajorCities();
+
+  /* Stats observer */
+  const statsSection = document.querySelector('[data-count]');
+  if (statsSection) statsObserver.observe(statsSection.closest('section'));
+
+  /* Close modal on overlay click */
+  document.getElementById('admin-modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeAdminModal();
+  });
+
+  /* Close mobile menu on link click (already handled inline) */
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
